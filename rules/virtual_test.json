@@ -1,0 +1,36 @@
+{
+  "title": "가상 테스트 공고 (실제 기관 아님)",
+  "reference_date": "2026-12-15",
+  "files": {
+    "allowed_ext": [".pdf", ".hwpx", ".jpg", ".png"],
+    "max_file_mb": 10,
+    "max_total_mb": 30,
+    "name_regex": "^[0-9]{2}_[가-힣A-Za-z0-9]+$",
+    "max_name_len": 60
+  },
+  "attachments": [
+    {"name": "응시원서", "patterns": ["*응시원서*"]},
+    {"name": "자기소개서", "patterns": ["*자기소개서*"]},
+    {"name": "졸업증명서", "patterns": ["*졸업증명서*"]},
+    {"name": "경력증명서", "patterns": ["*경력증명서*"]},
+    {"name": "가산점 증빙", "patterns": ["*가산*"], "required": false}
+  ],
+  "required_items": [
+    {"name": "성명", "files": ["*응시원서*"], "keywords": ["성명"]},
+    {"name": "연락처", "files": ["*응시원서*"], "keywords": ["연락처", "휴대전화"]},
+    {"name": "응시분야", "files": ["*응시원서*"], "keywords": ["응시분야", "지원분야"]},
+    {"name": "자소서 문항1 지원동기", "files": ["*자기소개서*"], "keywords": ["지원동기"]},
+    {"name": "자소서 문항2 직무역량", "files": ["*자기소개서*"], "keywords": ["직무역량"]}
+  ],
+  "signature": {"files": ["*응시원서*", "*서약서*"], "required": true},
+  "masking": {"exempt_files": [], "birthdate": true, "birthdate_fatal": true},
+  "blind": {
+    "enabled": true,
+    "files": ["*자기소개서*", "*직무수행계획서*"],
+    "detect_school_names": true,
+    "words": ["출신", "고향", "부친", "모친", "아버지", "어머니"],
+    "allow_words": []
+  },
+  "certificates": {"files": ["*증명서*"], "valid_days": 90},
+  "manual_checks": ["사진 부착 여부", "자필 서명 실물 여부(이미지 서명은 텍스트로 검출 불가)", "스캔 화질·누락 페이지"]
+}

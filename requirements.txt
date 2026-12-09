@@ -1,0 +1,4 @@
+# Python 3.12 기준
+# Windows 내장 OCR은 별도 패키지가 필요하지 않습니다.
+pypdf>=6.6,<7
+Pillow>=12,<13
