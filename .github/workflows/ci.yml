@@ -18,4 +18,25 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Run synthetic tests
-        run: python -B -m unittest discover -s tests -v
+        shell: python
+        # test_scanned_documents_are_ocred needs the Korean Windows built-in OCR,
+        # which GitHub-hosted runners do not provide; it is excluded here and
+        # covered by the local 33/33 evidence recorded in the release notes.
+        run: |
+          import sys, unittest
+          loader = unittest.TestLoader()
+          full = loader.discover("tests")
+          def keep(suite):
+              out = unittest.TestSuite()
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      sub = keep(item)
+                      if sub.countTestCases():
+                          out.addTest(sub)
+                  elif "test_scanned_documents_are_ocred" not in str(item):
+                      out.addTest(item)
+              return out
+          suite = keep(full)
+          print(f"Running {suite.countTestCases()} tests (1 OCR-dependent test excluded on CI)")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(0 if result.wasSuccessful() else 1)
