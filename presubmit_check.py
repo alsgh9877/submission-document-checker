@@ -3,8 +3,7 @@
 사용: python presubmit_check.py <제출 폴더 또는 파일...> --rules rules/<규칙>.json [--date YYYY-MM-DD] [--json 결과.json]
 
 - 입력 파일은 읽기만 한다. 어떤 파일도 수정·이동·삭제하지 않는다.
-- 텍스트 추출 함수는 30_공부_학교/공부/writing_project/extract_records.py 의
-  extract_hwpx / extract_pdf 를 재사용·보강한 것이다.
+- 텍스트 추출 함수(extract_hwpx / extract_pdf)는 HWPX·PDF 문서에서 본문과 표 텍스트를 읽기 전용으로 추출한다.
 - 점검 항목은 pre-submission-check 스킬의 A(요건)·B(내용)·C(형식·파일) 기준을 따른다.
 
 종료 코드: 0 = 치명 문제 없음, 1 = 치명 문제 있음, 2 = 실행 오류

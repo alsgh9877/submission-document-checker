@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Submission Document Checker"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: "So"
+    given-names: "Minho"
+    alias: "alsgh9877"
+repository-code: "https://github.com/alsgh9877/submission-document-checker"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-11"
+abstract: "Local read-only pre-submission checker for HWPX and PDF application documents using JSON rule sets, blind-hiring checks, masking verification, and optional Windows built-in Korean OCR."
+keywords:
+  - document-checker
+  - hwpx
+  - pdf
+  - pre-submission
+  - blind-hiring
+  - ocr
