@@ -131,6 +131,10 @@ def check_text(text: str) -> list[dict]:
     return out
 
 
+AI_QUERY = ("A Korean blind-hiring cover-letter sentence that indirectly reveals the writer's "
+            "hometown, region, or school without naming it directly")
+
+
 class AIAdapter:
     """Optional AI second pass. Default OFF; consent + env config required."""
 
@@ -155,19 +159,20 @@ class AIAdapter:
             return {"ran": False, "reason": "사용자 동의 없음"}
         if not (self.endpoint and self.model and self.api_key):
             return {"ran": False, "reason": "무료 API 설정이 없음"}
-        payload_text = redact(text)
-        body = json.dumps({
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": "Find sentences that indirectly reveal hometown or school in a Korean blind-hiring cover letter. Return JSON only."},
-                {"role": "user", "content": payload_text},
-            ],
-            "temperature": 0,
-        }).encode()
+        sentences = split_sentences(redact(text))
+        if not sentences:
+            return {"ran": False, "reason": "점검할 문장이 없음"}
+        # Rerank API: score each redacted sentence against the hint description.
+        body = json.dumps({"model": self.model, "query": AI_QUERY, "documents": sentences}).encode()
         req = urllib.request.Request(
             self.endpoint, data=body,
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"},
         )
-        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - user-configured endpoint
-            data = json.loads(resp.read().decode())
-        return {"ran": True, "model": self.model, "sent_preview": payload_text, "result": data}
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - user-configured endpoint
+                rows = json.loads(resp.read().decode())["data"]
+            ranked = [{"sentence": sentences[r["index"]], "score": round(r["relevance_score"], 4)} for r in rows]
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            return {"ran": False, "reason": f"AI 호출 실패 ({type(exc).__name__})"}
+        ranked.sort(key=lambda r: -r["score"])
+        return {"ran": True, "model": self.model, "ranked": ranked}

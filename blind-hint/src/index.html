@@ -21,5 +21,7 @@ document.getElementById('run').onclick=async()=>{
  out.innerHTML=d.findings.length?d.findings.map(f=>'<div class="card"><b>'+f.category+'</b> · 점수 '+f.score+
   '<p>'+f.sentence+'</p><p>'+f.reasons.join('<br>')+'</p><p>수정 방향: '+f.rewrite+'</p></div>').join('')
   :'<div class="card">규칙 점검에서 찾은 간접 단서가 없습니다.</div>';
- out.innerHTML+='<p><small>AI: '+(d.ai.ran?'실행됨':'실행 안 함 — '+d.ai.reason)+'</small></p>';};
+ out.innerHTML+='<p><small>AI: '+(d.ai.ran?'실행됨 — 먼저 확인할 순서 (판정 아님)':'실행 안 함 — '+d.ai.reason)+'</small></p>';
+ if(d.ai.ran){const ol=document.createElement('ol');d.ai.ranked.forEach(r=>{const li=document.createElement('li');
+  li.textContent=r.score.toFixed(3)+' · '+r.sentence;ol.append(li);});out.append(ol);}};
 </script></body></html>
