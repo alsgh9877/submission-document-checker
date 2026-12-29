@@ -3,7 +3,7 @@
 이 프로젝트의 주요 변경 사항을 기록합니다.
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 씁니다.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-29
 
 ### Fixed
 - 파일명과 규칙 패턴을 모두 NFC로 맞춰, macOS에서 자모가 분리된(NFD) 이름의 파일도 규칙과 맞춘다.

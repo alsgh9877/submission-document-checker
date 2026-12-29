@@ -8,8 +8,8 @@ authors:
     alias: "alsgh9877"
 repository-code: "https://github.com/alsgh9877/submission-document-checker"
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-11"
+version: "1.0.1"
+date-released: "2026-12-29"
 abstract: "Local read-only pre-submission checker for HWPX and PDF application documents using JSON rule sets, blind-hiring checks, masking verification, and optional Windows built-in Korean OCR."
 keywords:
   - document-checker
