@@ -247,9 +247,18 @@ def match_any(name: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatch(name, p) or fnmatch.fnmatch(base, p) for p in patterns)
 
 
+# 날짜가 맞지 않는 번호나 일부만 가린 번호까지 넓게 잡는다(표시용 가림이라 넓은 쪽이 안전하다).
+RRN_ANY = re.compile(r"(?<![\d*])\d{6}(?:\s*[-‐-―−~]\s*\d[\d*]{0,6}|\s*\d[\d*]{6})(?![\d*])")
+
+
+def redact_rrn(text: str) -> str:
+    """주민번호 모양의 숫자를 모두 *로 바꾼다. 길이와 줄바꿈은 그대로라 원문 위치를 그대로 쓸 수 있다."""
+    return RRN_ANY.sub(lambda m: re.sub(r"\d", "*", m.group(0)), text)
+
+
 def mask_hit(s: str) -> str:
-    """보고서에 민감값이 그대로 찍히지 않도록 가운데를 가린다."""
-    s = s.strip()
+    """보고서에 민감값이 그대로 찍히지 않도록 가운데를 가린다. 주민번호 뒷자리는 한 자리도 남기지 않는다."""
+    s = RRN_ANY.sub(lambda m: m.group(0)[:3] + "*" * (len(m.group(0)) - 3), s.strip())
     if len(s) <= 4:
         return "*" * len(s)
     keep = max(2, len(s) // 4)
@@ -257,8 +266,9 @@ def mask_hit(s: str) -> str:
 
 
 def snippet(text: str, start: int, end: int, width: int = 12) -> str:
+    """가린 뒤에 자른다. 먼저 자르면 잘린 번호 조각이 주민번호로 보이지 않아 그대로 남는다."""
     a, b = max(0, start - width), min(len(text), end + width)
-    return text[a:b].replace("\n", " ")
+    return redact_rrn(text)[a:b].replace("\n", " ")
 
 
 # ───────────────────────── 개별 점검 ─────────────────────────
@@ -442,7 +452,7 @@ def check_signatures(texts: dict[str, str], rules: dict, rep: Report):
             # "지원자 : ______ (서명)" 처럼 이름 자리가 비어 있는지 확인
             m = re.search(name_hint + r"\s*[:：]?\s*(?P<val>.*?)\s*(?:" + SIGN_MARK.pattern + ")", line)
             if m and not re.search(r"[가-힣A-Za-z]{2,}", re.sub(r"[_\s]", "", m.group("val") or "")):
-                rep.add(FATAL, "서명란", name, f"서명란 성명 미기재: “{line.strip()[:40]}”")
+                rep.add(FATAL, "서명란", name, f"서명란 성명 미기재: “{redact_rrn(line).strip()[:40]}”")
         for m in BLANK_DATE.finditer(t):
             rep.add(FATAL, "서명란", name, f"작성일 미기재: “{snippet(t, m.start(), m.end()).strip()}”")
         if sr.get("required") and not found:
@@ -462,6 +472,7 @@ def check_masking(texts: dict[str, str], rules: dict, rep: Report):
     for name, t in texts.items():
         if match_any(name, exempt):
             continue
+        safe = redact_rrn(t)
         for m in RRN.finditer(t):
             rep.add(FATAL, "마스킹", name, f"주민등록번호 뒷자리 노출: {mask_hit(m.group(0))}")
         for m in RRN_PARTIAL_LEAK.finditer(t):
@@ -473,10 +484,10 @@ def check_masking(texts: dict[str, str], rules: dict, rep: Report):
                 tail = (t[m.end(): m.end() + 20].splitlines() or [""])[0]  # 같은 줄만 본다
                 if parse_dates(tail) or re.match(r"\d{6}(?!\d)", tail):
                     rep.add(FATAL if mr.get("birthdate_fatal", True) else WARN, "마스킹", name,
-                            f"생년월일 노출: {m.group(1)} {mask_hit(tail)}")
+                            f"생년월일 노출: {m.group(1)} {mask_hit(safe[m.end(): m.end() + len(tail)])}")
         for word in mr.get("extra_patterns", []):
             for m in re.finditer(word, t):
-                rep.add(WARN, "마스킹", name, f"민감 패턴 /{word}/: {mask_hit(m.group(0))}")
+                rep.add(WARN, "마스킹", name, f"민감 패턴 /{word}/: {mask_hit(safe[m.start(): m.end()])}")
 
 
 SCHOOL_RE = re.compile(r"[가-힣A-Za-z]{2,}(?:대학교|대학원|대학|고등학교|여자고등학교|중학교|초등학교|고교|여고|여중)")
@@ -667,6 +678,8 @@ def run(paths: list[str], rules: dict, ref: dt.date, use_ocr: bool = True) -> Re
     for f in rep.findings:  # OCR로 읽은 파일의 결과는 표시해 둔다
         if f.file in ocr_files and f.category not in {"OCR", "파일명", "파일 형식", "용량"}:
             f.file += " (OCR)"
+    for f in rep.findings:  # 파일 이름에 든 주민번호도 화면과 JSON에 남기지 않는다
+        f.file, f.message = (RRN.sub(lambda m: mask_hit(m.group(0)), s) for s in (f.file, f.message))
     return rep
 
 
