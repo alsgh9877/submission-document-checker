@@ -1,4 +1,5 @@
 # Personal Toolbox — 제출 서류 사전 점검기
+[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my28w6fi-hqll2.svg)](https://cheotseon.com/expo/cert/CS-R1-E0994)
 
 HWPX·PDF 제출 서류에서 **탈락·반송으로 이어지는 실수**를 자동으로 찾는 로컬 도구입니다.
 공고별 규칙을 JSON으로 분리해 두고, 원본 파일은 **읽기만** 합니다.
